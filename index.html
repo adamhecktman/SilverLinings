@@ -1,0 +1,601 @@
+Now I'll create a polished, professional flowchart as an HTML artifact.
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Access to Dataverse Migration Flowchart</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent-blue: #58a6ff;
+    --accent-green: #3fb950;
+    --accent-orange: #d29922;
+    --accent-red: #f85149;
+    --accent-purple: #bc8cff;
+    --accent-teal: #39d353;
+    --ms-blue: #0078d4;
+    --ms-purple: #7719aa;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    min-height: 100vh;
+    padding: 40px 20px 60px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .title-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--ms-blue);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-size: clamp(22px, 4vw, 32px);
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+  }
+
+  h1 span {
+    color: var(--ms-blue);
+  }
+
+  .subtitle {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 300;
+  }
+
+  .chart-wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: center;
+    margin-bottom: 36px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .legend-dot {
+    width: 12px; height: 12px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  /* Phases */
+  .phase {
+    margin-bottom: 8px;
+    position: relative;
+  }
+
+  .phase-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+    padding-left: 4px;
+    border-left: 2px solid var(--border);
+  }
+
+  /* Connector arrows between phases */
+  .arrow-down {
+    display: flex;
+    justify-content: center;
+    margin: 4px 0;
+    color: var(--muted);
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  /* Node row */
+  .row {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+    margin-bottom: 8px;
+    position: relative;
+  }
+
+  .row.center { justify-content: center; }
+  .row.branch { justify-content: center; gap: 12px; }
+
+  /* Base node */
+  .node {
+    border-radius: 6px;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    position: relative;
+    flex: 1;
+    transition: all 0.2s;
+  }
+
+  .node:hover {
+    border-color: var(--accent-blue);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(88,166,255,0.12);
+    z-index: 2;
+  }
+
+  .node .node-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .node .node-title {
+    font-weight: 600;
+    font-size: 13px;
+    line-height: 1.3;
+    color: var(--text);
+  }
+
+  .node .node-desc {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+
+  .node.diamond {
+    clip-path: none;
+    background: var(--surface);
+    border-color: var(--accent-orange);
+    max-width: 300px;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .node.diamond::before {
+    content: '◆';
+    color: var(--accent-orange);
+    margin-right: 6px;
+    font-size: 10px;
+  }
+
+  .node.terminal {
+    text-align: center;
+    border-radius: 50px;
+    max-width: 280px;
+    margin: 0 auto;
+    background: linear-gradient(135deg, #0d2137 0%, #0e1f35 100%);
+    border-color: var(--ms-blue);
+  }
+
+  /* Phase color accents */
+  .node.phase-assess { border-left: 3px solid #58a6ff; }
+  .node.phase-prep   { border-left: 3px solid #bc8cff; }
+  .node.phase-schema { border-left: 3px solid #d29922; }
+  .node.phase-data   { border-left: 3px solid #3fb950; }
+  .node.phase-valid  { border-left: 3px solid #f85149; }
+  .node.phase-cutover{ border-left: 3px solid #39d353; }
+
+  .node.success { border-color: var(--accent-green); border-left: 3px solid var(--accent-green); background: #0d1f12; }
+  .node.warn    { border-color: var(--accent-orange); border-left: 3px solid var(--accent-orange); background: #1a1500; }
+  .node.danger  { border-color: var(--accent-red);   border-left: 3px solid var(--accent-red);   background: #1f0d0d; }
+
+  /* Branch connectors */
+  .branch-container {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .branch-node {
+    flex: 1;
+    max-width: 260px;
+  }
+
+  /* Horizontal rule separator */
+  .phase-divider {
+    border: none;
+    border-top: 1px dashed var(--border);
+    margin: 16px 0 16px;
+    opacity: 0.5;
+  }
+
+  /* Badge chips on nodes */
+  .badge {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 20px;
+    margin-top: 6px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .badge-blue   { background: rgba(88,166,255,0.15); color: var(--accent-blue); }
+  .badge-green  { background: rgba(63,185,80,0.15);  color: var(--accent-green); }
+  .badge-orange { background: rgba(210,153,34,0.15); color: var(--accent-orange); }
+  .badge-purple { background: rgba(188,140,255,0.15); color: var(--accent-purple); }
+  .badge-red    { background: rgba(248,81,73,0.15);  color: var(--accent-red); }
+  .badge-teal   { background: rgba(57,211,83,0.15);  color: var(--accent-teal); }
+
+  footer {
+    text-align: center;
+    margin-top: 48px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  @media (max-width: 600px) {
+    .row { flex-direction: column; }
+    .branch-container { flex-direction: column; align-items: center; }
+    .branch-node { max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-tag">Migration Guide</div>
+  <h1>Microsoft Access → <span>Dataverse</span></h1>
+  <p class="subtitle">End-to-end database conversion flowchart</p>
+</header>
+
+<div class="chart-wrap">
+
+  <!-- Legend -->
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#58a6ff"></div> Assessment</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#bc8cff"></div> Preparation</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#d29922"></div> Schema Build</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#3fb950"></div> Data Migration</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#f85149"></div> Validation</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#39d353"></div> Cutover</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#d29922; border-radius:50%"></div> Decision</div>
+  </div>
+
+  <!-- START -->
+  <div class="row center">
+    <div class="node terminal">
+      <div class="node-title">▶ START</div>
+      <div class="node-desc">Initiate Access → Dataverse migration</div>
+    </div>
+  </div>
+
+  <div class="arrow-down">↓</div>
+
+  <!-- PHASE 1: ASSESSMENT -->
+  <div class="phase-label">Phase 1 — Assessment</div>
+
+  <div class="row">
+    <div class="node phase-assess">
+      <div class="node-num">1.1</div>
+      <div class="node-title">Inventory the Access Database</div>
+      <div class="node-desc">Catalog all tables, queries, forms, reports, macros, and VBA modules. Document record counts and data volumes.</div>
+      <span class="badge badge-blue">Audit</span>
+    </div>
+    <div class="node phase-assess">
+      <div class="node-num">1.2</div>
+      <div class="node-title">Identify Data Structures</div>
+      <div class="node-desc">Map primary keys, foreign keys, indexes, relationships, and data types. Note computed fields and lookup tables.</div>
+      <span class="badge badge-blue">Schema</span>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="node phase-assess">
+      <div class="node-num">1.3</div>
+      <div class="node-title">Assess Business Logic</div>
+      <div class="node-desc">Document validation rules, default values, cascading deletes, and application-layer logic in forms/VBA.</div>
+      <span class="badge badge-blue">Logic</span>
+    </div>
+    <div class="node phase-assess">
+      <div class="node-num">1.4</div>
+      <div class="node-title">Identify Dataverse Constraints</div>
+      <div class="node-desc">Review Dataverse limits: 400 columns/table, row size, file attachments, many-to-many via intersect tables.</div>
+      <span class="badge badge-orange">Limits</span>
+    </div>
+  </div>
+
+  <div class="arrow-down">↓</div>
+
+  <!-- DECISION: Feasibility -->
+  <div class="row center">
+    <div class="node diamond">
+      <div class="node-title">Feasibility Check</div>
+      <div class="node-desc">Does schema fit Dataverse constraints?</div>
+    </div>
+  </div>
+
+  <div class="arrow-down">↓ Yes &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; No ↩ Redesign</div>
+
+  <hr class="phase-divider">
+
+  <!-- PHASE 2: PREPARATION -->
+  <div class="phase-label">Phase 2 — Preparation</div>
+
+  <div class="row">
+    <div class="node phase-prep">
+      <div class="node-num">2.1</div>
+      <div class="node-title">Provision Power Platform Environment</div>
+      <div class="node-desc">Create or select a Power Platform environment. Confirm Dataverse is enabled. Assign admin and maker roles.</div>
+      <span class="badge badge-purple">Azure/M365</span>
+    </div>
+    <div class="node phase-prep">
+      <div class="node-num">2.2</div>
+      <div class="node-title">Clean & Normalize Access Data</div>
+      <div class="node-desc">Remove orphaned records, fix encoding issues, normalize denormalized tables, resolve duplicate primary keys.</div>
+      <span class="badge badge-purple">Data Prep</span>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="node phase-prep">
+      <div class="node-num">2.3</div>
+      <div class="node-title">Export Access Tables to CSV / Excel</div>
+      <div class="node-desc">Use Access Export Wizard or automation (DoCmd.TransferSpreadsheet) to export each table. Verify file integrity.</div>
+      <span class="badge badge-purple">Export</span>
+    </div>
+    <div class="node phase-prep">
+      <div class="node-num">2.4</div>
+      <div class="node-title">Plan Migration Sequence</div>
+      <div class="node-desc">Order tables by dependency (parents before children). Identify junction/intersect tables for M:M relationships.</div>
+      <span class="badge badge-purple">Planning</span>
+    </div>
+  </div>
+
+  <div class="arrow-down">↓</div>
+
+  <hr class="phase-divider">
+
+  <!-- PHASE 3: SCHEMA BUILD -->
+  <div class="phase-label">Phase 3 — Schema Build in Dataverse</div>
+
+  <div class="row">
+    <div class="node phase-schema">
+      <div class="node-num">3.1</div>
+      <div class="node-title">Create Custom Tables in Dataverse</div>
+      <div class="node-desc">Use Power Apps Maker Portal or Power Automate. Map Access field types → Dataverse column types (text, choice, lookup, etc.).</div>
+      <span class="badge badge-orange">Schema</span>
+    </div>
+    <div class="node phase-schema">
+      <div class="node-num">3.2</div>
+      <div class="node-title">Define Relationships</div>
+      <div class="node-desc">Create 1:N relationships (Lookup columns) and M:N relationships (via intersect tables). Set referential integrity rules.</div>
+      <span class="badge badge-orange">Relations</span>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="node phase-schema">
+      <div class="node-num">3.3</div>
+      <div class="node-title">Recreate Business Rules & Validations</div>
+      <div class="node-desc">Implement column constraints, business rules, calculated columns, and rollup fields using Dataverse native features.</div>
+      <span class="badge badge-orange">Logic</span>
+    </div>
+    <div class="node phase-schema">
+      <div class="node-num">3.4</div>
+      <div class="node-title">Configure Security Roles</div>
+      <div class="node-desc">Define Dataverse security roles, field-level security profiles, and teams to mirror Access user permissions.</div>
+      <span class="badge badge-orange">Security</span>
+    </div>
+  </div>
+
+  <div class="arrow-down">↓</div>
+
+  <hr class="phase-divider">
+
+  <!-- PHASE 4: DATA MIGRATION -->
+  <div class="phase-label">Phase 4 — Data Migration</div>
+
+  <div class="row center">
+    <div class="node phase-data" style="max-width:540px; text-align:center;">
+      <div class="node-num">4.0 — Choose Migration Tool</div>
+      <div class="node-title">Select Import Method</div>
+    </div>
+  </div>
+
+  <div class="branch-container">
+    <div class="branch-node">
+      <div class="node phase-data">
+        <div class="node-num">4.1A</div>
+        <div class="node-title">Dataverse Import (Excel/CSV)</div>
+        <div class="node-desc">Use Power Apps "Import data from Excel" for small datasets (&lt;50K rows). Good for simple flat tables.</div>
+        <span class="badge badge-green">Small data</span>
+      </div>
+    </div>
+    <div class="branch-node">
+      <div class="node phase-data">
+        <div class="node-num">4.1B</div>
+        <div class="node-title">Power Automate / Dataflows</div>
+        <div class="node-desc">Use Power Query dataflows for medium datasets with transformations. Supports scheduled refreshes.</div>
+        <span class="badge badge-green">Medium data</span>
+      </div>
+    </div>
+    <div class="branch-node">
+      <div class="node phase-data">
+        <div class="node-num">4.1C</div>
+        <div class="node-title">Azure Data Factory / API</div>
+        <div class="node-desc">Use ADF pipelines or Dataverse Web API for large volumes, complex transforms, or automated pipelines.</div>
+        <span class="badge badge-green">Large data</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="node phase-data">
+      <div class="node-num">4.2</div>
+      <div class="node-title">Import Parent Tables First</div>
+      <div class="node-desc">Load lookup/reference tables and parent entities. Capture the Dataverse-generated GUID row IDs for mapping.</div>
+      <span class="badge badge-green">Ordered import</span>
+    </div>
+    <div class="node phase-data">
+      <div class="node-num">4.3</div>
+      <div class="node-title">Import Child & Junction Tables</div>
+      <div class="node-desc">Resolve foreign keys using the GUID mapping built in 4.2. Import intersect tables for M:N relationships last.</div>
+      <span class="badge badge-green">FK resolution</span>
+    </div>
+  </div>
+
+  <div class="arrow-down">↓</div>
+
+  <hr class="phase-divider">
+
+  <!-- PHASE 5: VALIDATION -->
+  <div class="phase-label">Phase 5 — Validation</div>
+
+  <div class="row">
+    <div class="node phase-valid">
+      <div class="node-num">5.1</div>
+      <div class="node-title">Row Count Verification</div>
+      <div class="node-desc">Compare Access table row counts vs. Dataverse table row counts. Flag and investigate any discrepancies.</div>
+      <span class="badge badge-red">Counts</span>
+    </div>
+    <div class="node phase-valid">
+      <div class="node-num">5.2</div>
+      <div class="node-title">Data Spot-Check & Field Validation</div>
+      <div class="node-desc">Sample records across tables. Verify field values, date formats, numeric precision, and special characters.</div>
+      <span class="badge badge-red">Accuracy</span>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="node phase-valid">
+      <div class="node-num">5.3</div>
+      <div class="node-title">Relationship Integrity Check</div>
+      <div class="node-desc">Verify lookup columns resolve correctly. Test that related records are linked via proper GUIDs, not orphaned.</div>
+      <span class="badge badge-red">Integrity</span>
+    </div>
+    <div class="node phase-valid">
+      <div class="node-num">5.4</div>
+      <div class="node-title">Business Logic & Rules Testing</div>
+      <div class="node-desc">Test all business rules, calculated columns, rollups, and security roles with representative users (UAT).</div>
+      <span class="badge badge-red">UAT</span>
+    </div>
+  </div>
+
+  <div class="arrow-down">↓</div>
+
+  <!-- DECISION: Validation Pass? -->
+  <div class="row center">
+    <div class="node diamond">
+      <div class="node-title">Validation Passed?</div>
+      <div class="node-desc">All checks green, UAT approved?</div>
+    </div>
+  </div>
+
+  <div class="arrow-down">↓ Yes &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; No ↩ Fix & Re-import</div>
+
+  <hr class="phase-divider">
+
+  <!-- PHASE 6: CUTOVER -->
+  <div class="phase-label">Phase 6 — Cutover & Decommission</div>
+
+  <div class="row">
+    <div class="node phase-cutover">
+      <div class="node-num">6.1</div>
+      <div class="node-title">Freeze Access Database</div>
+      <div class="node-desc">Set Access DB to read-only. Notify users of the cutover window. Schedule off-hours maintenance period.</div>
+      <span class="badge badge-teal">Freeze</span>
+    </div>
+    <div class="node phase-cutover">
+      <div class="node-num">6.2</div>
+      <div class="node-title">Final Delta Migration</div>
+      <div class="node-desc">Run a final incremental import of any records created since the initial load. Reconcile deltas.</div>
+      <span class="badge badge-teal">Delta sync</span>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="node phase-cutover">
+      <div class="node-num">6.3</div>
+      <div class="node-title">Rebuild Apps & Integrations</div>
+      <div class="node-desc">Rebuild Power Apps (canvas/model-driven) to replace Access forms. Update Power BI reports, Power Automate flows, and API integrations.</div>
+      <span class="badge badge-teal">Apps</span>
+    </div>
+    <div class="node phase-cutover">
+      <div class="node-num">6.4</div>
+      <div class="node-title">User Training & Handoff</div>
+      <div class="node-desc">Train end users on new Power Apps interface. Provide documentation. Establish Dataverse admin ownership.</div>
+      <span class="badge badge-teal">Training</span>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="node phase-cutover success">
+      <div class="node-num">6.5</div>
+      <div class="node-title">Archive & Decommission Access DB</div>
+      <div class="node-desc">Archive the .accdb file for compliance. Remove ODBC connections and shared drive access. Document closure.</div>
+      <span class="badge badge-green">Archive</span>
+    </div>
+    <div class="node phase-cutover success">
+      <div class="node-num">6.6</div>
+      <div class="node-title">Monitor & Stabilize</div>
+      <div class="node-desc">Watch Dataverse API usage, storage quotas, and performance. Enable audit logging. Set up ongoing backup strategy.</div>
+      <span class="badge badge-green">Monitor</span>
+    </div>
+  </div>
+
+  <div class="arrow-down">↓</div>
+
+  <!-- END -->
+  <div class="row center">
+    <div class="node terminal" style="border-color: var(--accent-green); background: linear-gradient(135deg, #0d2117 0%, #0e1f14 100%);">
+      <div class="node-title" style="color: var(--accent-green)">✓ MIGRATION COMPLETE</div>
+      <div class="node-desc">Access database fully replaced by Dataverse</div>
+    </div>
+  </div>
+
+</div><!-- end chart-wrap -->
+
+<footer>
+  Microsoft Access → Dataverse &nbsp;|&nbsp; Power Platform Migration &nbsp;|&nbsp; 6 Phases · 22 Steps
+</footer>
+
+</body>
+</html>
+```
+
+Here's your Access → Dataverse migration flowchart, organized across **6 phases and 22 steps**:
+
+1. **Assessment** — Inventory tables, map data structures, identify Dataverse constraints, and do a feasibility check before committing
+2. **Preparation** — Provision the Power Platform environment, clean the data, export to CSV/Excel, and sequence the migration by table dependencies
+3. **Schema Build** — Create custom Dataverse tables, define relationships (1:N via Lookups, M:N via intersect tables), recreate business rules, and configure security roles
+4. **Data Migration** — Branching decision point for tool selection (Excel import, Power Automate Dataflows, or Azure Data Factory) based on data volume, then load parents before children to resolve foreign keys
+5. **Validation** — Row count checks, spot sampling, relationship integrity verification, and UAT with a decision gate before proceeding
+6. **Cutover** — Freeze the Access DB, run a delta sync, rebuild Power Apps/reports, train users, archive the `.accdb`, and set up monitoring
+
+Key gotchas for nonprofit consulting contexts: Dataverse uses system-generated GUIDs instead of Access's AutoNumber PKs (you'll need a mapping table during import), and M:M relationships require explicit intersect tables rather than Access's native junction handling.
